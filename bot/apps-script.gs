@@ -141,6 +141,11 @@ function setWebhook() {
   Logger.log('getWebhookInfo: ' + info.getContentText());
 }
 
+function resetState() {
+  PropertiesService.getScriptProperties().deleteProperty('LAST_TELEGRAM_UPDATE_ID');
+  Logger.log('LAST_TELEGRAM_UPDATE_ID cleared');
+}
+
 function deleteWebhook() {
   const api = 'https://api.telegram.org/bot' + BOT_TOKEN;
   const res = UrlFetchApp.fetch(api + '/deleteWebhook?drop_pending_updates=true', { muteHttpExceptions: true });
@@ -167,7 +172,7 @@ function setupSpreadsheet() {
     ['Опубликованная страница', 'https://michaelpnz.github.io/novaskill-sales-report/'],
     ['Исходный код', 'https://github.com/MichaelPNZ/novaskill-sales-report'],
     ['Краткий вывод (2–4 предложения)', 'Переходить на собственный отдел продаж стоит: поток тёплых контактов вырос на 91% за два месяца, а у аутсорсера медиана первого ответа — 8 ч 40 мин. Оптимальный способ — собрать ядро из 10 менеджеров при графике 5/2 плюс 3 резервных (7 в смене), усилить вечернюю смену под 64% обращений и автоматизировать первое касание. Пики запусков на 2 дня (420–690 контактов и до 86 горячих заявок) закрывать резервом и подрядчиком, не раздувая постоянный штат.'],
-    ['Фактическое время работы', 'TIME_PLACEHOLDER'],
+    ['Фактическое время работы', '40 минут (включая вёрстку, проверку в Playwright, деплой и настройку бота)'],
     ['Использованные AI-инструменты', 'AI-ассистент OpenCode (генерация и проверка HTML/CSS/JS, дизайн, тесты в Playwright); Google Apps Script для Telegram-бота'],
     ['Как проверял', 'Playwright: десктоп 1440 px и мобильный 360 px, переключатели периода и воронки, слайдер штата (дефицит / баланс / резерв), модалка рекомендации'],
   ];

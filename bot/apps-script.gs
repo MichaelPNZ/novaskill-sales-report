@@ -15,23 +15,42 @@ const MSK_TZ = 'Europe/Moscow';
 
 /* ========== WEBHOOK: Telegram → Apps Script ========== */
 
+function doGet() {
+  return html_('NovaSkill bot is running');
+}
+
 function doPost(e) {
+  const lock = LockService.getScriptLock();
   try {
-    if (!e || !e.postData || !e.postData.contents) return text_('empty');
+    lock.waitLock(10000);
+    if (!e || !e.postData || !e.postData.contents) return html_('empty');
     const update = JSON.parse(e.postData.contents);
+    const updateId = Number(update.update_id);
+
+    const props = PropertiesService.getScriptProperties();
+    const lastId = Number(props.getProperty('LAST_TELEGRAM_UPDATE_ID') || '-1');
+    if (Number.isFinite(updateId) && updateId <= lastId) return html_('ok');
+
     const msg = update.message || update.edited_message;
-    if (msg && msg.chat && typeof msg.text === 'string') {
+    if (msg && msg.chat && typeof msg.text === 'string' && !(msg.from && msg.from.is_bot)) {
       handleMessage_(msg);
     }
-    return text_('ok');
+    if (Number.isFinite(updateId)) props.setProperty('LAST_TELEGRAM_UPDATE_ID', String(updateId));
+    return html_('ok');
   } catch (err) {
     console.error('doPost error: ' + err);
-    return text_('error');
+    return html_('ok');
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
   }
 }
 
-function text_(value) {
-  return ContentService.createTextOutput(value).setMimeType(ContentService.MimeType.TEXT);
+/**
+ * Важно: HtmlService отдаёт Telegram чистый 200 без редиректа.
+ * ContentService возвращает 302 — Telegram считает это ошибкой и повторяет апдейт.
+ */
+function html_(value) {
+  return HtmlService.createHtmlOutput(value);
 }
 
 function handleMessage_(msg) {
@@ -80,10 +99,14 @@ function getTask2Sheet_() {
       .setFontWeight('bold')
       .setBackground('#171613')
       .setFontColor('#f4efe3')
-      .setHorizontalAlignment('left');
+      .setHorizontalAlignment('left')
+      .setVerticalAlignment('middle')
+      .setWrap(true);
     sh.setFrozenRows(1);
-    sh.setColumnWidths(1, 4, [170, 220, 130, 290]);
+    sh.setRowHeight(1, 30);
   }
+  [175, 230, 120, 300].forEach((w, i) => sh.setColumnWidth(i + 1, w));
+  if (sh.getLastRow() > 0) sh.getRange(1, 1, sh.getLastRow(), 4).setVerticalAlignment('middle');
   return sh;
 }
 

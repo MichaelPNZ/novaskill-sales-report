@@ -8,9 +8,9 @@
 
   /* ---------- Данные из задания ---------- */
   const PERIODS = {
-    june:   { label: 'Июнь',   warm: 92,  hot: 9 },
-    july:   { label: 'Июль',   warm: 127, hot: 14 },
-    august: { label: 'Август', warm: 176, hot: 18 },
+    june:   { label: 'Июнь',   to: 'июню',   warm: 92,  hot: 9 },
+    july:   { label: 'Июль',   to: 'июлю',   warm: 127, hot: 14 },
+    august: { label: 'Август', to: 'августу', warm: 176, hot: 18 },
   };
   const MONTH_ORDER = ['june', 'july', 'august'];
 
@@ -94,11 +94,11 @@
     });
   }
 
-  function fmtDelta(current, previous, prevLabel) {
+  function fmtDelta(current, previous, prevTo) {
     if (previous == null) return 'старт наблюдения';
     const delta = ((current - previous) / previous) * 100;
     const sign = delta > 0 ? '+' : '';
-    return `${sign}${nf1.format(delta)}% к ${prevLabel.toLowerCase()}`;
+    return `${sign}${nf1.format(delta)}% к ${prevTo}`;
   }
 
   function updatePeriod(key) {
@@ -109,11 +109,11 @@
     const prev = prevKey ? PERIODS[prevKey] : null;
 
     warmValue.textContent = p.warm;
-    warmDelta.textContent = fmtDelta(p.warm, prev ? prev.warm : null, prev ? prev.label : '');
+    warmDelta.textContent = fmtDelta(p.warm, prev ? prev.warm : null, prev ? prev.to : '');
     warmDelta.classList.toggle('kpi-delta--muted', !prev);
 
     hotValue.textContent = p.hot;
-    hotDelta.textContent = fmtDelta(p.hot, prev ? prev.hot : null, prev ? prev.label : '');
+    hotDelta.textContent = fmtDelta(p.hot, prev ? prev.hot : null, prev ? prev.to : '');
     hotDelta.classList.toggle('kpi-delta--muted', !prev);
 
     hotShare.textContent = `${nf1.format((p.hot / p.warm) * 100)}%`;

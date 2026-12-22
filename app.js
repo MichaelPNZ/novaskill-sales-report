@@ -207,8 +207,17 @@
   /* ---------- 05 · Калькулятор штата ---------- */
   const DEMAND = 48;          // полезных часов в день
   const PER_MANAGER = 7;      // часов на менеджера за смену
+  const MIN_SHIFT = Math.ceil(DEMAND / PER_MANAGER); // 7 менеджеров в смене
   const MAX_MANAGERS = 12;
   const MAX_CAPACITY = MAX_MANAGERS * PER_MANAGER;
+
+  function plural(n, one, few, many) {
+    const n10 = n % 10;
+    const n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 10 || n100 >= 20)) return few;
+    return many;
+  }
 
   const calcPanel = $('.calc-panel');
   const staffRange = $('#staffRange');
@@ -239,8 +248,8 @@
       status = 'deficit';
       statusLabel = 'Дефицит';
       const missing = DEMAND - capacity;
-      const needMore = 7 - n;
-      note = `Не хватает ${missing} ч в день — нужно минимум 7 менеджеров в смене (добавьте ещё ${needMore}).`;
+      const needMore = MIN_SHIFT - n;
+      note = `Не хватает ${missing} ч в день — нужно минимум ${MIN_SHIFT} менеджеров в смене (добавьте ещё ${needMore}).`;
     } else if (util >= 90) {
       status = 'balance';
       statusLabel = 'Баланс';
@@ -261,7 +270,7 @@
     staffUtil.textContent = `${Math.round(util)}%`;
     staffNote.textContent = note;
     capacityFill.style.setProperty('--w', `${(capacity / MAX_CAPACITY) * 100}%`);
-    staffRange.setAttribute('aria-valuetext', `${n} менеджеров в смене, нагрузка ${nfLoad.format(load)} часов на человека, статус: ${statusLabel.toLowerCase()}`);
+    staffRange.setAttribute('aria-valuetext', `${n} ${plural(n, 'менеджер', 'менеджера', 'менеджеров')} в смене, нагрузка ${nfLoad.format(load)} часов на человека, статус: ${statusLabel.toLowerCase()}`);
   }
 
   function stepStaff(delta) {
@@ -288,16 +297,19 @@
     } else {
       dialog.setAttribute('open', '');
     }
+    document.documentElement.classList.add('modal-open');
   }
   function closeDialog() {
     if (!dialog) return;
     if (typeof dialog.close === 'function' && dialog.open) dialog.close();
     else dialog.removeAttribute('open');
+    document.documentElement.classList.remove('modal-open');
   }
 
   openButtons.forEach((btn) => btn.addEventListener('click', openDialog));
   closeButtons.forEach((btn) => btn.addEventListener('click', closeDialog));
   if (dialog) {
+    dialog.addEventListener('close', () => document.documentElement.classList.remove('modal-open'));
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) closeDialog();
     });
